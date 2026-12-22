@@ -4,9 +4,34 @@ Provide physical locomotive selection, speed, direction and emergency controls. 
 
 ## Status
 
-Planning only. No implementation or validation results are included.
+Experimental ESP-IDF application. The ESP32-S3 is the provisional default and the ESP32-C3 is a second compile target. No particular board or pinout is required.
+
+**Simulation only.** On startup, the application runs one in-memory exchange and logs success or failure, then returns. The throttle requests simulated motion, then sends Stop before the drive acknowledgement arrives. The check verifies that the delayed reply cannot restore authority and that movement requires a fresh grant. No GPIO, physical feedback, motor driver or radio is configured by the application. The IDs, boot counter, feedback and clock ticks are synthetic and must stay isolated from real equipment.
 
 [Component roadmap](ROADMAP.md) · [System proposal](https://github.com/railruntime/architecture/blob/main/SYSTEM_CONTEXT.md) · [Contributing](https://github.com/railruntime/.github/blob/main/CONTRIBUTING.md)
+
+## Build and test
+
+The shared C++ sources live in [railruntime/protocol](https://github.com/railruntime/protocol). Place that checkout beside this repository at the commit in [protocol.rev](protocol.rev). For another location, set `RAILRUNTIME_PROTOCOL` to an absolute checkout path. The scripts use the local files directly, so you can test protocol changes before updating the pin.
+
+Run from this repository with a C++17 compiler. The host check uses the same simulation function as the device entry point.
+
+```sh
+test "$(git -C "${RAILRUNTIME_PROTOCOL:-../protocol}" rev-parse HEAD)" = "$(cat protocol.rev)"
+test/host.sh
+```
+
+Activate ESP-IDF 6.1.1 with toolchains for your chosen targets. Build without flashing or connecting a board.
+
+```sh
+. "$IDF_PATH/export.sh"
+test/build.sh esp32s3
+test/build.sh esp32c3
+```
+
+Each target has its own configuration and artifacts under `build-<target>/`. The [CI workflow](.github/workflows/firmware.yml) checks out the pinned protocol commit, runs host tests and builds both targets. Publish the protocol revision before triggering remote builds. No binaries are distributed.
+
+Local checks cover the host simulation and cross-compilation. Hardware boot, radio performance, timing and physical behavior remain untested.
 
 ## License
 

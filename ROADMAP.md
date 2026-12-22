@@ -1,5 +1,15 @@
 # Handheld throttle roadmap
 
-Explore standalone speed, direction and stop controls when wireless work begins. Make loss of control visible and prevent stale inputs from restarting a locomotive.
+## Now
+
+Exercise the shared protocol in memory on the host and build the simulation for ESP32-S3 and ESP32-C3. Keep board-specific wiring and physical outputs out of this phase.
+
+## Next
+
+Replay the protocol vectors on isolated boards when available. Review peer authentication, durable identity and counters before enabling a wireless control path. Measure loss and latency with no motors connected.
+
+## Later
+
+Review control layout, emergency stop access and stale feedback behavior before selecting a display, encoder, switches or battery.
 
 [Current ecosystem priorities](https://github.com/railruntime/architecture/blob/main/ROADMAP.md)
