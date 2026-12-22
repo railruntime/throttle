@@ -3,3 +3,6 @@
 /sdkconfig.old
 /managed_components/
 /.protocol/
+
+/discovery/build*/
+/discovery/sdkconfig*

@@ -6,7 +6,7 @@ Provide physical locomotive selection, speed, direction and emergency controls. 
 
 Experimental ESP-IDF application. The ESP32-S3 is the provisional default and the ESP32-C3 is a second compile target. No particular board or pinout is required.
 
-**Simulation only.** On startup, the application runs one in-memory exchange and logs success or failure, then returns. The throttle requests simulated motion, then sends Stop before the drive acknowledgement arrives. The check verifies that the delayed reply cannot restore authority and that movement requires a fresh grant. No GPIO, physical feedback, motor driver or radio is configured by the application. The IDs, boot counter, feedback and clock ticks are synthetic and must stay isolated from real equipment.
+**Default simulation image.** On startup, the application runs one in-memory exchange and logs success or failure, then returns. The throttle requests simulated motion, then sends Stop before the drive acknowledgement arrives. The check verifies that the delayed reply cannot restore authority and that movement requires a fresh grant. No GPIO, physical feedback, motor driver or radio is configured by the application. The IDs, boot counter, feedback and clock ticks are synthetic and must stay isolated from real equipment.
 
 [Component roadmap](ROADMAP.md) · [System proposal](https://github.com/railruntime/architecture/blob/main/SYSTEM_CONTEXT.md) · [Contributing](https://github.com/railruntime/.github/blob/main/CONTRIBUTING.md)
 
@@ -32,6 +32,23 @@ test/build.sh esp32c3
 Each target has its own configuration and artifacts under `build-<target>/`. The [CI workflow](.github/workflows/firmware.yml) checks out the pinned protocol commit, runs host tests and builds both targets. Publish the protocol revision before triggering remote builds. No binaries are distributed.
 
 Local checks cover the host simulation and cross-compilation. Hardware boot, radio performance, timing and physical behavior remain untested.
+
+## Optional ESP-NOW discovery image
+
+This separate application transmits cleartext discovery beacons and echoes on channel 1 when run. It has no locomotive control code. Compile it with the same ESP-IDF environment as above.
+
+```sh
+test/build.sh esp32s3 discovery
+test/build.sh esp32c3 discovery
+```
+
+Outputs live under `build-<target>-discovery/`. The bench defaults advertise `throttle-1` and look for `decoder-1`. For multiple sets, configure unique matching IDs in both images using the RailRuntime bench discovery menu. For example, after building the S3 image, run this from the repository root and rebuild.
+
+```sh
+idf.py -C discovery -B "$PWD/build-esp32s3-discovery" menuconfig
+```
+
+Registration is temporary and unauthenticated. A newer beacon refreshes the entry. Five seconds of silence removes it. An echo indicates a round trip only. Keep the bench isolated from motors and track power. Follow the [discovery checklist](https://github.com/railruntime/protocol/blob/e5c876b034e55a7473dcbd6a885991dc53e5333a/DISCOVERY.md) when boards are available.
 
 ## License
 

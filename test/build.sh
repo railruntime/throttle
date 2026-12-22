@@ -10,6 +10,11 @@ esac
 protocol=${RAILRUNTIME_PROTOCOL:-../protocol}
 protocol=$(cd "$protocol" && pwd)
 build="$PWD/build-$chip"
+case ${2:-simulation} in
+    simulation) ;;
+    discovery) build="$build-discovery"; cd discovery ;;
+    *) echo "Expected simulation or discovery" >&2; exit 2 ;;
+esac
 export IDF_COMPONENT_MANAGER=0
 exec idf.py -B "$build" -D "SDKCONFIG=$build/sdkconfig" -D "IDF_TARGET=$chip" \
     -D "RAILRUNTIME_PROTOCOL=$protocol" build

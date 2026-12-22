@@ -10,6 +10,7 @@ jobs:
     strategy:
       matrix:
         chip: [esp32s3, esp32c3]
+        profile: [simulation, discovery]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -32,4 +33,4 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/project" -w /project -e RAILRUNTIME_PROTOCOL=.protocol \
             espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91 \
-            ./test/build.sh "${{ matrix.chip }}"
+            ./test/build.sh "${{ matrix.chip }}" "${{ matrix.profile }}"
