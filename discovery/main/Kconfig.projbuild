@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-only
+menu "RailRuntime bench discovery"
+    config RR_LOCAL_ID
+        string "Local device ID"
+        default "throttle-1"
+    config RR_PEER_ID
+        string "Expected opposite device ID"
+        default "decoder-1"
+endmenu

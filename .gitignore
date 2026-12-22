@@ -1,0 +1,14 @@
+/build*/
+/sdkconfig
+/sdkconfig.old
+/managed_components/
+/.protocol/
+
+/discovery/build*/
+/discovery/sdkconfig*
+/pairing/build*/
+/pairing/sdkconfig
+/pairing/sdkconfig.old
+/wireless/build*/
+/wireless/sdkconfig
+/wireless/sdkconfig.old

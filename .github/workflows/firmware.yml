@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: Firmware checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        chip: [esp32s3, esp32c3]
+        profile: [simulation, discovery, pairing, wireless]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read pinned protocol revision
+        id: protocol
+        run: |
+          rev=$(cat protocol.rev)
+          [[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+          echo "revision=$rev" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with:
+          repository: railruntime/protocol
+          ref: ${{ steps.protocol.outputs.revision }}
+          path: .protocol
+          persist-credentials: false
+      - name: Run the application simulation on the host
+        run: RAILRUNTIME_PROTOCOL=.protocol test/host.sh
+      - name: Cross-compile with ESP-IDF 6.1.1
+        run: |
+          docker run --rm -v "$PWD:/project" -w /project -e RAILRUNTIME_PROTOCOL=.protocol \
+            espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91 \
+            ./test/build.sh "${{ matrix.chip }}" "${{ matrix.profile }}"
