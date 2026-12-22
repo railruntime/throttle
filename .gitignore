@@ -9,3 +9,6 @@
 /pairing/build*/
 /pairing/sdkconfig
 /pairing/sdkconfig.old
+/wireless/build*/
+/wireless/sdkconfig
+/wireless/sdkconfig.old

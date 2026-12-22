@@ -8,9 +8,11 @@ Cross-compile the separate discovery image for each target. Keep discovery traff
 
 Pairing is a separate diagnostic image. Check wired approval, authenticated peer responses and local revocation without connecting the control state machine.
 
+The optional wireless simulation uses saved pairing data to authenticate control packets. The simulated demand stays in memory.
+
 ## Next
 
-Replay the protocol vectors on isolated boards when available. Verify discovery, echo reception, expiry and rediscovery with both serial logs. Test persistence and interrupted enrollment. Review storage protection, per-command authentication and durable counters before enabling a wireless control path. Measure loss and latency with no motors connected.
+Replay the protocol vectors on isolated boards when available. Verify discovery, echo reception, expiry and rediscovery with both serial logs. Test persistence and interrupted enrollment. Review storage protection, per-command authentication and durable counters on isolated devices before considering any physical control path. Measure loss and latency with no motors connected.
 
 ## Later
 

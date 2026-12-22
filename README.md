@@ -59,7 +59,13 @@ test/build.sh esp32s3 pairing
 test/build.sh esp32c3 pairing
 ```
 
-Outputs are in `build-<target>-pairing/`. Use the [pairing and revocation guide](https://github.com/railruntime/protocol/blob/3081068699a8bccc3c54506849d4f520c42856b7/PAIRING.md) from the pinned protocol checkout. This profile generates a persistent local identity and stores one peer record in NVS. It does not use the discovery labels or grant control. Local serial provisioning and flash storage are unencrypted. Use only on a trusted bench without motors. No physical pairing tests have been performed.
+Outputs are in `build-<target>-pairing/`. Use the [pairing and revocation guide](https://github.com/railruntime/protocol/blob/a2a2c9278d6de399b89bbe5066abb6e05f7b83c2/PAIRING.md) from the pinned protocol checkout. This profile generates a persistent local identity and stores one peer record in NVS. It does not use the discovery labels or grant control. Local serial provisioning and flash storage are unencrypted. Use only on a trusted bench without motors. No physical pairing tests have been performed.
+
+## Optional wireless simulation
+
+Build with `test/build.sh esp32s3 wireless` or `test/build.sh esp32c3 wireless`. Outputs are in `build-<target>-wireless/`. Use the same paired boards and preserve their NVS storage. No keys are embedded in the image.
+
+Wait for the decoder offer. Type `claim`, wait for acceptance, then try `drive 250`, `keep` and `stop`. A lost reply blocks ordinary requests. The ten-second manual supervision window is for testing only. Keep all motor hardware disconnected. Read the [wireless exercise and recovery checks](https://github.com/railruntime/protocol/blob/a2a2c9278d6de399b89bbe5066abb6e05f7b83c2/WIRELESS.md) before a bench trial.
 
 ## License
 
