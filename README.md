@@ -48,7 +48,7 @@ Outputs live under `build-<target>-discovery/`. The bench defaults advertise `th
 idf.py -C discovery -B "$PWD/build-esp32s3-discovery" menuconfig
 ```
 
-Registration is temporary and unauthenticated. A newer beacon refreshes the entry. Five seconds of silence removes it. An echo indicates a round trip only. Keep the bench isolated from motors and track power. Follow the [discovery checklist](https://github.com/railruntime/protocol/blob/e5c876b034e55a7473dcbd6a885991dc53e5333a/DISCOVERY.md) when boards are available.
+Registration is temporary and unauthenticated. A newer beacon refreshes the entry. Five seconds of silence removes it. An echo indicates a round trip only. Keep the bench isolated from motors and track power. Follow the [discovery checklist](https://github.com/railruntime/protocol/blob/1eae41e303fe43c0a5bf5a250ece85f393d38765/DISCOVERY.md) when boards are available.
 
 ## Optional pairing diagnostic
 
@@ -59,13 +59,15 @@ test/build.sh esp32s3 pairing
 test/build.sh esp32c3 pairing
 ```
 
-Outputs are in `build-<target>-pairing/`. Use the [pairing and revocation guide](https://github.com/railruntime/protocol/blob/a2a2c9278d6de399b89bbe5066abb6e05f7b83c2/PAIRING.md) from the pinned protocol checkout. This profile generates a persistent local identity and stores one peer record in NVS. It does not use the discovery labels or grant control. Local serial provisioning and flash storage are unencrypted. Use only on a trusted bench without motors. No physical pairing tests have been performed.
+Outputs are in `build-<target>-pairing/`. Use the [pairing and revocation guide](https://github.com/railruntime/protocol/blob/1eae41e303fe43c0a5bf5a250ece85f393d38765/PAIRING.md) from the pinned protocol checkout. This profile generates a persistent local identity and stores one peer record in NVS. It does not use the discovery labels or grant control. Local serial provisioning and flash storage are unencrypted. Use only on a trusted bench without motors. No physical pairing tests have been performed.
 
 ## Optional wireless simulation
 
 Build with `test/build.sh esp32s3 wireless` or `test/build.sh esp32c3 wireless`. Outputs are in `build-<target>-wireless/`. Use the same paired boards and preserve their NVS storage. No keys are embedded in the image.
 
-Wait for the decoder offer. Type `claim`, wait for acceptance, then try `drive 250`, `keep` and `stop`. A lost reply blocks ordinary requests. The ten-second manual supervision window is for testing only. Keep all motor hardware disconnected. Read the [wireless exercise and recovery checks](https://github.com/railruntime/protocol/blob/a2a2c9278d6de399b89bbe5066abb6e05f7b83c2/WIRELESS.md) before a bench trial.
+Wait for the decoder offer. Type `claim`, wait for acceptance, then try `drive 250`, `keep` and `stop`. A lost reply blocks ordinary requests. The ten-second manual supervision window is for testing only. Keep all motor hardware disconnected. Read the [wireless exercise and recovery checks](https://github.com/railruntime/protocol/blob/1eae41e303fe43c0a5bf5a250ece85f393d38765/WIRELESS.md) before a bench trial.
+
+The throttle verifies telemetry after an offer, rejects duplicate sequences and reports unknown after two seconds without a new sample. See the [desktop bench guide](https://github.com/railruntime/protocol/blob/1eae41e303fe43c0a5bf5a250ece85f393d38765/reference/bench/README.md) for the dual-console setup.
 
 ## License
 
