@@ -12,8 +12,8 @@ protocol=$(cd "$protocol" && pwd)
 build="$PWD/build-$chip"
 case ${2:-simulation} in
     simulation) ;;
-    discovery) build="$build-discovery"; cd discovery ;;
-    *) echo "Expected simulation or discovery" >&2; exit 2 ;;
+    discovery|pairing) build="$build-$2"; cd "$2" ;;
+    *) echo "Expected simulation, discovery or pairing" >&2; exit 2 ;;
 esac
 export IDF_COMPONENT_MANAGER=0
 exec idf.py -B "$build" -D "SDKCONFIG=$build/sdkconfig" -D "IDF_TARGET=$chip" \

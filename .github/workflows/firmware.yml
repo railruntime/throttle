@@ -10,7 +10,7 @@ jobs:
     strategy:
       matrix:
         chip: [esp32s3, esp32c3]
-        profile: [simulation, discovery]
+        profile: [simulation, discovery, pairing]
     steps:
       - uses: actions/checkout@v6
         with:

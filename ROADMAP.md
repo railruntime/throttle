@@ -6,9 +6,11 @@ Exercise the shared protocol in memory on the host and build the simulation for 
 
 Cross-compile the separate discovery image for each target. Keep discovery traffic isolated from movement authority.
 
+Pairing is a separate diagnostic image. Check wired approval, authenticated peer responses and local revocation without connecting the control state machine.
+
 ## Next
 
-Replay the protocol vectors on isolated boards when available. Verify discovery, echo reception, expiry and rediscovery with both serial logs. Review peer authentication, durable identity and counters before enabling a wireless control path. Measure loss and latency with no motors connected.
+Replay the protocol vectors on isolated boards when available. Verify discovery, echo reception, expiry and rediscovery with both serial logs. Test persistence and interrupted enrollment. Review storage protection, per-command authentication and durable counters before enabling a wireless control path. Measure loss and latency with no motors connected.
 
 ## Later
 

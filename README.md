@@ -50,6 +50,17 @@ idf.py -C discovery -B "$PWD/build-esp32s3-discovery" menuconfig
 
 Registration is temporary and unauthenticated. A newer beacon refreshes the entry. Five seconds of silence removes it. An echo indicates a round trip only. Keep the bench isolated from motors and track power. Follow the [discovery checklist](https://github.com/railruntime/protocol/blob/e5c876b034e55a7473dcbd6a885991dc53e5333a/DISCOVERY.md) when boards are available.
 
+## Optional pairing diagnostic
+
+Build a separate image for wired enrollment and encrypted ESP-NOW peer checks.
+
+```sh
+test/build.sh esp32s3 pairing
+test/build.sh esp32c3 pairing
+```
+
+Outputs are in `build-<target>-pairing/`. Use the [pairing and revocation guide](https://github.com/railruntime/protocol/blob/3081068699a8bccc3c54506849d4f520c42856b7/PAIRING.md) from the pinned protocol checkout. This profile generates a persistent local identity and stores one peer record in NVS. It does not use the discovery labels or grant control. Local serial provisioning and flash storage are unencrypted. Use only on a trusted bench without motors. No physical pairing tests have been performed.
+
 ## License
 
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)

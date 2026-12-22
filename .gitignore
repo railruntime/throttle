@@ -6,3 +6,6 @@
 
 /discovery/build*/
 /discovery/sdkconfig*
+/pairing/build*/
+/pairing/sdkconfig
+/pairing/sdkconfig.old
