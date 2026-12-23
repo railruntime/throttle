@@ -82,3 +82,11 @@ General documentation, including this README, is [CC BY-SA 4.0](LICENSES/CC-BY-S
 On the pairing and wireless images, send `RR VERSION` at 115200 baud or use Devices → Firmware in the server. Compare the role, chip target, image type and both source revisions with the intended build. See the [version format](https://github.com/railruntime/protocol/blob/819f6bbe050d2446677bda41cb9f99baa2190efb/FIRMWARE.md).
 
 **Storage change.** The previous protocol pin used a separate epoch and 103-byte record. This revision requires the combined 111-byte record. Older records block startup. Review [storage recovery](https://github.com/railruntime/protocol/blob/819f6bbe050d2446677bda41cb9f99baa2190efb/PAIRING.md#power-loss-and-recovery) before updating. Use fresh isolated test boards with matching images. There is no automatic migration or erase.
+
+## Handheld board interface
+
+The default simulation uses [Board and Panel](main/board.hpp) for sampled controls and display updates. A future adapter supplies debounced stop and reverse levels, signed encoder detents since the previous sample, single claim or keep events and explicit function requests for slots 0–7. The adapter must consume events once and avoid blocking the control loop. The screen reports the cab state, acknowledged target, selected direction, stop and input fault. An uncertain command is not confirmation of motion or standstill.
+
+One detent changes magnitude by 25 thousandths by default. The step is configurable. Values saturate at zero and full demand. Changing direction while driving requests zero. A later detent after zero acknowledgement is required to reverse. The decoder still checks standstill. Inputs while awaiting acknowledgement are discarded except for Stop. An input read failure or asserted stop takes priority and requests one stop per hold. Release discards accumulated events. A lost request still depends on decoder-local supervision. Polling does not renew control.
+
+The simulation uses an in-memory board only. GPIO assignments, electrical debouncing, encoder wiring, display refresh timing and physical emergency stop behavior remain unverified.
