@@ -48,7 +48,7 @@ Outputs live under `build-<target>-discovery/`. The bench defaults advertise `th
 idf.py -C discovery -B "$PWD/build-esp32s3-discovery" menuconfig
 ```
 
-Registration is temporary and unauthenticated. A newer beacon refreshes the entry. Five seconds of silence removes it. An echo indicates a round trip only. Keep the bench isolated from motors and track power. Follow the [discovery checklist](https://github.com/railruntime/protocol/blob/2885adc4f790f2af35c17d72dcb556c41361bcda/DISCOVERY.md) when boards are available.
+Registration is temporary and unauthenticated. A newer beacon refreshes the entry. Five seconds of silence removes it. An echo indicates a round trip only. Keep the bench isolated from motors and track power. Follow the [discovery checklist](https://github.com/railruntime/protocol/blob/8f9ba434780e7dde8dd15e95523ea0d9db97cfee/DISCOVERY.md) when boards are available.
 
 ## Optional pairing diagnostic
 
@@ -59,15 +59,15 @@ test/build.sh esp32s3 pairing
 test/build.sh esp32c3 pairing
 ```
 
-Outputs are in `build-<target>-pairing/`. Use the [pairing and revocation guide](https://github.com/railruntime/protocol/blob/2885adc4f790f2af35c17d72dcb556c41361bcda/PAIRING.md) from the pinned protocol checkout. This profile generates a persistent local identity and stores one peer record in NVS. It does not use the discovery labels or grant control. Local serial provisioning and flash storage are unencrypted. Use only on a trusted bench without motors. No physical pairing tests have been performed.
+Outputs are in `build-<target>-pairing/`. Use the [pairing and revocation guide](https://github.com/railruntime/protocol/blob/8f9ba434780e7dde8dd15e95523ea0d9db97cfee/PAIRING.md) from the pinned protocol checkout. This profile generates a persistent local identity and stores one peer record in NVS. It does not use the discovery labels or grant control. Local serial provisioning and flash storage are unencrypted. Use only on a trusted bench without motors. No physical pairing tests have been performed.
 
 ## Optional wireless simulation
 
 Build with `test/build.sh esp32s3 wireless` or `test/build.sh esp32c3 wireless`. Outputs are in `build-<target>-wireless/`. Use the same paired boards and preserve their NVS storage. No keys are embedded in the image.
 
-Wait for the decoder offer. Type `claim`, wait for acceptance, then try `drive 250`, `keep` and `stop`. A lost reply blocks ordinary requests. The ten-second manual supervision window is for testing only. Keep all motor hardware disconnected. Read the [wireless exercise and recovery checks](https://github.com/railruntime/protocol/blob/2885adc4f790f2af35c17d72dcb556c41361bcda/WIRELESS.md) before a bench trial.
+Wait for the decoder offer. Type `claim`, wait for acceptance, then try `drive 250`, `keep` and `stop`. A lost reply blocks ordinary requests. The ten-second manual supervision window is for testing only. Keep all motor hardware disconnected. Read the [wireless exercise and recovery checks](https://github.com/railruntime/protocol/blob/8f9ba434780e7dde8dd15e95523ea0d9db97cfee/WIRELESS.md) before a bench trial.
 
-The throttle verifies telemetry after an offer, rejects duplicate sequences and reports unknown after two seconds without a new sample. See the [desktop bench guide](https://github.com/railruntime/protocol/blob/2885adc4f790f2af35c17d72dcb556c41361bcda/reference/bench/README.md) for the dual-console setup.
+The throttle verifies telemetry after an offer, rejects duplicate sequences and reports unknown after two seconds without a new sample. See the [desktop bench guide](https://github.com/railruntime/protocol/blob/8f9ba434780e7dde8dd15e95523ea0d9db97cfee/reference/bench/README.md) for the dual-console setup.
 
 ## License
 
@@ -79,9 +79,9 @@ General documentation, including this README, is [CC BY-SA 4.0](LICENSES/CC-BY-S
 
 ## Identify installed firmware
 
-On the pairing and wireless images, send `RR VERSION` at 115200 baud or use Devices → Firmware in the server. Compare the role, chip target, image type and both source revisions with the intended build. See the [version format](https://github.com/railruntime/protocol/blob/2885adc4f790f2af35c17d72dcb556c41361bcda/FIRMWARE.md).
+On the pairing and wireless images, send `RR VERSION` at 115200 baud or use Devices → Firmware in the server. Compare the role, chip target, image type and both source revisions with the intended build. See the [version format](https://github.com/railruntime/protocol/blob/8f9ba434780e7dde8dd15e95523ea0d9db97cfee/FIRMWARE.md).
 
-**Storage change.** The previous protocol pin used a separate epoch and 103-byte record. This revision requires the combined 111-byte record. Older records block startup. Review [storage recovery](https://github.com/railruntime/protocol/blob/2885adc4f790f2af35c17d72dcb556c41361bcda/PAIRING.md#power-loss-and-recovery) before updating. Use fresh isolated test boards with matching images. There is no automatic migration or erase.
+**Storage change.** The previous protocol pin used a separate epoch and 103-byte record. This revision requires the combined 111-byte record. Older records block startup. Review [storage recovery](https://github.com/railruntime/protocol/blob/8f9ba434780e7dde8dd15e95523ea0d9db97cfee/PAIRING.md#power-loss-and-recovery) before updating. Use fresh isolated test boards with matching images. There is no automatic migration or erase.
 
 ## Handheld board interface
 
@@ -93,4 +93,4 @@ The simulation uses an in-memory board only. GPIO assignments, electrical deboun
 
 ## Try the virtual handheld
 
-From the pinned protocol checkout, run `python3 -B reference/bench/app.py` and select **Handheld**. The [desktop simulator](https://github.com/railruntime/protocol/blob/2885adc4f790f2af35c17d72dcb556c41361bcda/reference/bench/README.md#virtual-handheld) and the default firmware simulation both use [the same panel](https://github.com/railruntime/protocol/blob/2885adc4f790f2af35c17d72dcb556c41361bcda/reference/cpp/handheld.hpp). The browser exercises controls without physical outputs.
+From the pinned protocol checkout, run `python3 -B reference/bench/app.py` and select **Handheld**. The [desktop simulator](https://github.com/railruntime/protocol/blob/8f9ba434780e7dde8dd15e95523ea0d9db97cfee/reference/bench/README.md#virtual-handheld) and the default firmware simulation both use [the same panel](https://github.com/railruntime/protocol/blob/8f9ba434780e7dde8dd15e95523ea0d9db97cfee/reference/cpp/handheld.hpp). The desktop menu supports paired decoder claims, function banks, status and speed step settings. The firmware self-test follows the same menu path to claim. Physical inputs and display drivers remain open.

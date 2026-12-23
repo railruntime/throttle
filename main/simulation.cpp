@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "simulation.hpp"
 #include "board.hpp"
+#include "menu.hpp"
 #include "loopback.hpp"
 
 namespace railruntime::throttle {
@@ -31,7 +32,10 @@ bool self_test() noexcept {
 
     const auto offer = loopback(decoder.authorize(peer, 0));
     if (!offer) return false;
-    board.next.claim = true;
+    Menu menu;
+    if (menu.select() != Menu::none || menu.page != Menu::home) return false;
+    if (menu.select() != Menu::none || menu.page != Menu::locomotive) return false;
+    board.next.claim = menu.select() == Menu::claim;
     const auto claim = loopback(panel.poll(0, offer, "77"));
     if (!claim) return false;
     const auto grant = loopback(decoder.receive(*claim, peer, 1));
