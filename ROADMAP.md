@@ -14,6 +14,8 @@ The wireless profile now supports authenticated telemetry and the desktop bench.
 
 ## Next
 
+Compare installed pairing and wireless revisions with the build checkout before and after USB updates on isolated boards.
+
 Replay the protocol vectors on isolated boards when available. Verify discovery, echo reception, expiry and rediscovery with both serial logs. Test persistence and interrupted enrollment. Review storage protection, per-command authentication and durable counters on isolated devices before considering any physical control path. Measure loss and latency with no motors connected.
 
 ## Later
