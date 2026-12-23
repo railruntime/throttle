@@ -1,7 +1,7 @@
 # Handheld throttle roadmap
 
 ## Now
-The desktop roster bench exercises speed limits and momentum. On-device simulations retain direct response. Verify physical braking and standstill feedback separately.
+The desktop roster bench exercises speed limits, per-unit calibration and momentum. On-device simulations retain direct response. Verify physical braking and standstill feedback separately.
 
 The desktop bench now shares menu navigation and panel logic with the default firmware simulation. Compare physical inputs and OLED behavior when hardware arrives.
 
