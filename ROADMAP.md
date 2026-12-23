@@ -2,6 +2,8 @@
 
 ## Now
 
+The desktop bench now shares panel logic with the default firmware simulation. Compare physical inputs and OLED behavior when hardware arrives.
+
 Run encoder, direction, stop, function and screen checks through the board-independent panel in the default simulation. Physical adapters remain open.
 
 Exercise the shared protocol in memory on the host and build the simulation for ESP32-S3 and ESP32-C3. Keep board-specific wiring and physical outputs out of this phase.
