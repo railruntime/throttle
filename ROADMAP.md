@@ -1,6 +1,8 @@
 # Handheld throttle roadmap
 
 ## Now
+Verify USB input settings on hardware across restart, interrupted writes and console reconnects. Check stack headroom before adding physical inputs.
+
 Exercise [configurable gestures](INPUTS.md) in the default simulation. Verify signed zero crossing, optional direction switches, remapped keys and a pulse-only whistle lever.
 
 The desktop roster bench exercises speed limits, per-unit calibration and momentum. On-device simulations retain direct response. Verify physical braking and standstill feedback separately.
