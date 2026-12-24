@@ -2,8 +2,10 @@
 #include "simulation.hpp"
 
 void check_board();
+void check_operator_panel();
 
 int main() {
     check_board();
+    check_operator_panel();
     return railruntime::throttle::self_test() ? 0 : 1;
 }

@@ -1,6 +1,8 @@
 # Handheld throttle roadmap
 
 ## Now
+Exercise [configurable gestures](INPUTS.md) in the default simulation. Verify signed zero crossing, optional direction switches, remapped keys and a pulse-only whistle lever.
+
 The desktop roster bench exercises speed limits, per-unit calibration and momentum. On-device simulations retain direct response. Verify physical braking and standstill feedback separately.
 
 The desktop bench now shares menu navigation and panel logic with the default firmware simulation. Compare physical inputs and OLED behavior when hardware arrives.
@@ -18,6 +20,8 @@ The optional wireless simulation uses saved pairing data to authenticate control
 The wireless profile now supports authenticated telemetry and the desktop bench. Compare the two consoles during a simulated interruption.
 
 ## Next
+Design a physical adapter with independent Stop sampling, fresh locomotive observations and explicit input fault handling. Review persistent user settings and supervision separately before wireless integration.
+
 
 Compare installed pairing and wireless revisions with the build checkout before and after USB updates on isolated boards.
 

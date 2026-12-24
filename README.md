@@ -6,6 +6,8 @@ Provide physical locomotive selection, speed, direction and emergency controls. 
 
 Experimental ESP-IDF application. The ESP32-S3 is the provisional default and the ESP32-C3 is a second compile target. No particular board or pinout is required.
 
+Try the [configurable input profile](INPUTS.md) for signed rotary control, dial press, menu navigation, remappable function keys and a spring-return whistle lever. The default simulation exercises the profile without GPIO.
+
 **Default simulation image.** On startup, the application runs one in-memory exchange and logs success or failure, then returns. The throttle requests simulated motion, then sends Stop before the drive acknowledgement arrives. The check verifies that the delayed reply cannot restore authority and that movement requires a fresh grant. No GPIO, physical feedback, motor driver or radio is configured by the application. The IDs, boot counter, feedback and clock ticks are synthetic and must stay isolated from real equipment.
 
 [Component roadmap](ROADMAP.md) · [System proposal](https://github.com/railruntime/architecture/blob/main/SYSTEM_CONTEXT.md) · [Contributing](https://github.com/railruntime/.github/blob/main/CONTRIBUTING.md)
@@ -85,7 +87,7 @@ On the pairing and wireless images, send `RR VERSION` at 115200 baud or use Devi
 
 ## Handheld board interface
 
-The default simulation uses [Board and Panel](main/board.hpp) for sampled controls and display updates. A future adapter supplies debounced stop and reverse levels, signed encoder detents since the previous sample, single claim or keep events and explicit function requests for slots 0–7. The adapter must consume events once and avoid blocking the control loop. The screen reports the cab state, acknowledged target, selected direction, stop and input fault. An uncertain command is not confirmation of motion or standstill.
+The default simulation uses [OperatorPanel](main/operator_panel.hpp) with [Board and Panel](main/board.hpp) for sampled controls and display updates. A future adapter supplies debounced stop and reverse levels, signed encoder detents since the previous sample, single claim or keep events and explicit function requests for slots 0–7. The adapter must consume events once and avoid blocking the control loop. The screen reports the cab state, acknowledged target, selected direction, stop and input fault. An uncertain command is not confirmation of motion or standstill.
 
 One detent changes magnitude by 25 thousandths by default. The step is configurable. Values saturate at zero and full demand. Changing direction while driving requests zero. A later detent after zero acknowledgement is required to reverse. The decoder still checks standstill. Inputs while awaiting acknowledgement are discarded except for Stop. An input read failure or asserted stop takes priority and requests one stop per hold. Release discards accumulated events. A lost request still depends on decoder-local supervision. Polling does not renew control.
 
