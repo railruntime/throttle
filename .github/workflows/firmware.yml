@@ -29,6 +29,9 @@ jobs:
           persist-credentials: false
       - name: Run the application simulation on the host
         run: RAILRUNTIME_PROTOCOL=.protocol test/host.sh
+      - name: Exercise virtual handheld
+        if: matrix.chip == 'esp32s3' && matrix.profile == 'simulation'
+        run: RAILRUNTIME_PROTOCOL=.protocol python3 -B test/virtual.py
       - name: Cross-compile with ESP-IDF 6.1.1
         run: |
           docker run --rm -v "$PWD:/project" -w /project -e RAILRUNTIME_PROTOCOL=.protocol \

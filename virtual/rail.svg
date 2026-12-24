@@ -1,0 +1,8 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<svg xmlns="http://www.w3.org/2000/svg" width="29" height="26" viewBox="0 0 29 26" aria-hidden="true">
+        <path
+          d="M9 1L2 25M20 1L27 25M6 6H23M4 13H25M2 21H27"
+          stroke="#192e36"
+          stroke-width="3"
+        />
+      </svg>
