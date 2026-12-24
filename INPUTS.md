@@ -1,10 +1,18 @@
 # Configurable handheld controls
 
-The default simulation uses [OperatorPanel](main/operator_panel.hpp) to translate gestures into the shared [panel interface](main/board.hpp). The existing diagnostic wireless console and desktop bench keep their own controls. There is no GPIO reader, persistent settings store or automatic heartbeat in this prototype.
+The default simulation uses [OperatorPanel](main/operator_panel.hpp) to translate gestures into the shared [panel interface](main/board.hpp). The existing diagnostic wireless console and desktop bench keep their own controls. There is no GPIO reader or automatic heartbeat in this prototype.
+
+## Set up a handheld over USB
+
+Use a fresh simulation build (main task stack 8192 bytes) and an isolated bench. In the server open **Devices → Handheld inputs**, choose **Read handheld** and select the primary UART console through a USB bridge. Opening the port may reset the board. Edit and choose **Save and verify**. **Use standard settings** fills the stock draft, even on a custom build.
+
+The [v1 settings console](main/profile_console.hpp) runs after the startup simulation. Only use trusted USB hosts. The board identifier is a public base MAC and provides no authentication. The profile is one versioned NVS string in namespace `rr_panel`, key `inputs`. Missing data selects compiled defaults. Stored settings override them on subsequent boots. The simulation exercises each candidate before saving. A failed startup check blocks configuration. Inspect the primary console and preserve pairing data. Never erase shared flash as a routine fix.
+
+Hardware checks remain open. Record the board ID and revision, save a distinctive demand limit, disconnect power, reboot and read again. Check for the same revision and limit and a passing startup simulation. Repeat on a sacrificial bench through interrupted writes and check for a complete old or new record or a reported storage failure. No physical input is sampled yet.
 
 ## Change the layout without forking
 
-For a local build, edit the defaults in [input_profile.hpp](main/input_profile.hpp) and rebuild. For another panel in your own application, pass an InputProfile when constructing OperatorPanel. The panel copies it. Choose the profile before claiming control.
+To change the fallback for an unconfigured board, edit the defaults in [input_profile.hpp](main/input_profile.hpp) and rebuild. For another panel in your own application, pass an InputProfile when constructing OperatorPanel. The panel copies it. Choose the profile before claiming control.
 
 For example, to swap the first two keys, invert a backwards encoder, limit demand to 60% and require an extra click before reversing, replace the single declaration of `standard` with the following. Keep the existing static assertion.
 

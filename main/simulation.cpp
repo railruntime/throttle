@@ -6,11 +6,11 @@
 namespace railruntime::throttle {
 
 // Standalone case S5. A local Stop supersedes a pending simulated drive.
-bool self_test() noexcept {
+bool self_test(InputProfile profile) noexcept {
     using namespace control;
     using simulation::loopback;
     Throttle cab{"A", "77", 1, 10, 0};
-    OperatorPanel panel{cab};
+    OperatorPanel panel{cab, profile};
     Decoder decoder{"77", 1, 10};
     constexpr Peer peer{"A", true, true};
     if (cab.display() != Display::inhibited || cab.drive(100, 0)) return false;
@@ -30,11 +30,11 @@ bool self_test() noexcept {
     const Observation idle{wire::Motion::stationary};
     if (panel.poll(1, {}, idle)) return false;
     Controls dial{};
-    dial.turns = standard.invert_encoder ? -10 : 10;
+    dial.turns = profile.invert_encoder ? -10 : 10;
     const auto drive = loopback(panel.poll(2, dial, idle));
     if (!drive || panel.screen().status != Display::uncertain) return false;
     const auto delayed = loopback(decoder.receive(*drive, peer, 3, wire::Motion::stationary));
-    const auto expected = std::min(standard.limit, static_cast<int>(standard.step * 10));
+    const auto expected = std::min(profile.limit, static_cast<int>(profile.step * 10));
     if (!delayed || decoder.demand() != expected) return false;
     Controls button{};
     button.stop = true;

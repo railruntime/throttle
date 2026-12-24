@@ -8,7 +8,7 @@ Experimental ESP-IDF application. The ESP32-S3 is the provisional default and th
 
 Try the [configurable input profile](INPUTS.md) for signed rotary control, dial press, menu navigation, remappable function keys and a spring-return whistle lever. The default simulation exercises the profile without GPIO.
 
-**Default simulation image.** On startup, the application runs one in-memory exchange and logs success or failure, then returns. The throttle requests simulated motion, then sends Stop before the drive acknowledgement arrives. The check verifies that the delayed reply cannot restore authority and that movement requires a fresh grant. No GPIO, physical feedback, motor driver or radio is configured by the application. The IDs, boot counter, feedback and clock ticks are synthetic and must stay isolated from real equipment.
+**Default simulation image.** On startup, the application runs one in-memory exchange and logs success or failure, then opens the idle [USB settings console](INPUTS.md) on success. The throttle requests simulated motion, then sends Stop before the drive acknowledgement arrives. The check verifies that the delayed reply cannot restore authority and that movement requires a fresh grant. No GPIO, physical feedback, motor driver or radio is configured by the application. The simulated control IDs, boot counter, feedback and clock ticks are synthetic and must stay isolated from real equipment.
 
 [Component roadmap](ROADMAP.md) · [System proposal](https://github.com/railruntime/architecture/blob/main/SYSTEM_CONTEXT.md) · [Contributing](https://github.com/railruntime/.github/blob/main/CONTRIBUTING.md)
 
