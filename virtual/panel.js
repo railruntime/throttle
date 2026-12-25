@@ -31,7 +31,117 @@ function populate(values) {
     else el.value = values[i];
   });
 }
+let token,
+  offline = false;
+$("units").onchange = () => send("select " + $("units").value);
+function linked(s) {
+  token = s.token;
+  const c = s.control;
+  $("linked").hidden = false;
+  if (!$("units").options.length)
+    s.names.forEach((name, i) => $("units").add(new Option(name, i)));
+  $("units").value = s.slot;
+  $("units").disabled = s.locked;
+  $("loco").textContent = s.names[s.slot];
+  const mine = c.owner === "handheld",
+    web = c.owner === "web";
+  const waiting = c.requesterLabel,
+    ownRequest = waiting === "Handheld";
+  const stopped = s.speed === 0 && s.motion === 1 && !c.demand;
+  const active = mine && c.state === "accepted";
+  const busy = s.trip || c.handheldRevoked;
+  $("state").textContent = s.trip
+    ? "TRIP"
+    : c.state === "uncertain"
+      ? "UNCERTAIN"
+      : mine
+        ? "HANDHELD"
+        : web
+          ? "BROWSER"
+          : c.offered === "web"
+            ? "WEB OFFER"
+            : c.offered === "handheld"
+              ? "INVITED"
+              : "OFF DUTY";
+  $("owner").textContent = [
+    c.decoderId,
+    c.actorLabel || "No owner",
+    waiting ? "Requested by " + waiting : "",
+    c.reservedLabel ? "Reserved for " + c.reservedLabel : "",
+    s.speed == null ? "Speed unknown" : "Speed " + s.speed / 10 + "%",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const visible = {
+    offer: c.owner === "none" && c.offered === "none",
+    claim: c.offered === "handheld",
+    request: web && !waiting,
+    cancel: ownRequest,
+    approve: mine && waiting,
+    decline: mine && waiting,
+    handoff: mine && !waiting,
+    keep: mine,
+  };
+  for (const b of document.querySelectorAll("#transfer button")) {
+    const a = b.dataset.action;
+    b.hidden = !visible[a];
+    b.disabled =
+      busy || ((a === "approve" || a === "handoff") && (!active || !stopped));
+  }
+  form.querySelector("button").disabled = s.locked;
+  if (s.notice) $("notice").textContent = s.notice;
+  if (!s.page) {
+    if (!active) {
+      $("value").textContent = web ? c.demand / 10 + "%" : "No control";
+      $("detail").textContent = web
+        ? "BROWSER DEMAND"
+        : c.offered === "handheld"
+          ? "READY TO TAKE"
+          : "HANDHELD IDLE";
+    }
+    $("hint").textContent = c.handheldRevoked
+      ? "Handheld access revoked. Stop remains available."
+      : s.trip
+        ? "Clear the fault at the decoder bench."
+        : c.state === "uncertain"
+          ? "Acknowledgement missing. Stop and verify at the decoder."
+          : active
+            ? (!stopped
+                ? "Press the dial for zero and wait for standstill before handoff."
+                : "Drive with the dial or transfer at rest.") +
+              " Renew within 10 seconds of the last command."
+            : web
+              ? "Request control here, then approve in the browser at standstill."
+              : c.offered === "web"
+                ? "Take control in Throttle → Decoder bench."
+                : c.offered === "handheld"
+                  ? "Take control to start at zero."
+                  : "Offer control, then take it to start at zero.";
+  }
+  $("pulseInfo").textContent =
+    "Lever requires a pulsed slot. " +
+    s.profile
+      .map((v, i) => (v.enabled && v.pulse ? "F" + i + " " + v.label : ""))
+      .filter(Boolean)
+      .join(", ");
+}
 function render(s) {
+  if (s.error) {
+    $("notice").textContent = s.error;
+    throw Error(s.error);
+  }
+  if (
+    s.profile &&
+    (offline || token?.split(":")[0] !== s.token.split(":")[0])
+  ) {
+    s.profile.forEach((slot, i) => {
+      functions[i] = slot.enabled ? slot.label : "Disabled";
+      names[i + 1] = functions[i];
+      keys.forEach((id) => {
+        $(id).options[i + 1].textContent = "F" + i + " · " + functions[i];
+      });
+    });
+  }
   const [, , switched, inverted, , , , confirm, ...bindings] = s.record
     .split(" ")
     .map(Number);
@@ -79,7 +189,7 @@ function render(s) {
     title = [
       null,
       menu[c],
-      "Locomotive 77",
+      s.names?.[s.slot] ?? "Locomotive 77",
       functions[c],
       c ? "Demand limit" : "Control",
       ["2.5%", "5%", "10%"][c],
@@ -91,7 +201,11 @@ function render(s) {
       "F" +
         c +
         "  ·  " +
-        (c === 2 ? "PULSE" : s.active & (1 << c) ? "ON" : "OFF"),
+        ((s.profile ? s.profile[c].pulse : c === 2)
+          ? "PULSE"
+          : s.active & (1 << c)
+            ? "ON"
+            : "OFF"),
       c ? record.split(" ")[5] / 10 + "%" : $("state").textContent,
       "SET STEP PER DETENT",
     ][s.page];
@@ -111,18 +225,26 @@ function render(s) {
     b.setAttribute(
       "aria-pressed",
       String(
-        k >= 0 && k < 8 && !!(s.active & (1 << k)) && (i !== 2 || k === 2),
+        k >= 0 &&
+          k < 8 &&
+          !!(s.active & (1 << k)) &&
+          (i !== 2 || (s.profile ? s.profile[k].pulse : k === 2)),
       ),
     );
   });
+  if (offline) $("notice").textContent = "";
+  offline = false;
+  if (s.control) linked(s);
 }
 async function send(cmd) {
+  if (offline && cmd !== "stop" && cmd !== "read") return;
   if (cmd === "stop") {
     queue = [];
     drag = null;
   }
   if (cmd === "read" && pending) return;
-  queue.push(cmd);
+  if (cmd !== "read") $("notice").textContent = "";
+  queue.push(token && cmd !== "read" ? token + " " + cmd : cmd);
   if (pending) return;
   pending = true;
   try {
@@ -143,11 +265,32 @@ async function send(cmd) {
       } else render(state);
     }
   } catch {
+    // A failed read or drive must not discard a Stop queued behind it.
+    const stop = queue.find(
+      (action) => action === "stop" || action.endsWith(" stop"),
+    );
     queue = [];
+    if (stop) {
+      try {
+        await fetch("/input", {
+          method: "POST",
+          body: stop,
+          signal: AbortSignal.timeout(1500),
+        });
+      } catch {
+        /* No acknowledgement. Keep the display offline. */
+      }
+    }
+    offline = true;
+    $("units").disabled = true;
+    $("owner").textContent = "";
+    for (const el of document.querySelectorAll("#transfer button"))
+      el.disabled = true;
     $("state").textContent = "OFFLINE";
     $("value").textContent = "No signal";
     $("detail").textContent = "";
     $("hint").textContent =
+      $("notice").textContent ||
       "Check the local simulator. Inputs are never replayed.";
   } finally {
     pending = false;

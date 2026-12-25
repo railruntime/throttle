@@ -17,7 +17,7 @@
       <div class="badge"><i></i> RR &nbsp; / &nbsp; 01 <i></i></div>
       <div id="screen">
         <div class="strip">
-          <span>LOCO 77</span><span id="state">STARTING</span>
+          <span id="loco">LOCO 77</span><span id="state">STARTING</span>
         </div>
         <div id="readout"><b id="value">—</b><span id="detail"></span></div>
         <div id="slots"></div>
@@ -49,6 +49,21 @@
     </div>
     <div id="desk">
       <h1>Virtual handheld</h1>
+      <div id="linked" hidden>
+        <label>Simulated locomotive<select id="units"></select></label>
+        <p id="owner"></p>
+        <div id="transfer">
+          <button data-action="offer">Offer to handheld</button>
+          <button data-action="claim">Take control</button>
+          <button data-action="request">Request control</button>
+          <button data-action="cancel">Cancel request</button>
+          <button data-action="approve">Approve transfer</button>
+          <button data-action="decline">Decline</button>
+          <button data-action="handoff">Offer to browser</button>
+          <button data-action="keep">Renew control</button>
+        </div>
+        <p id="notice" role="alert"></p>
+      </div>
       <p id="hint" role="status">Connecting to the local simulation…</p>
       <div class="help">
         Drag the dial up or down, scroll, or use <kbd>←</kbd> <kbd>→</kbd>. Hold
@@ -106,7 +121,7 @@
           <label>Right key<select id="right"></select></label>
           <label>Lever<select id="lever"></select></label>
         </div>
-        <p class="note">
+        <p class="note" id="pulseInfo">
           F2 is the only pulsed slot on this decoder. The lever ignores toggle
           functions.
         </p>
