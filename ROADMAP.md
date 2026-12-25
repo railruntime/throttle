@@ -1,6 +1,8 @@
 # Handheld throttle roadmap
 
 ## Now
+Rehearse profile changes, menu navigation and idle expiry with the [virtual handheld](virtual/README.md). Compare detent sampling and button feel on physical hardware when available.
+
 Verify USB input settings on hardware across restart, interrupted writes and console reconnects. Check stack headroom before adding physical inputs.
 
 Exercise [configurable gestures](INPUTS.md) in the default simulation. Verify signed zero crossing, optional direction switches, remapped keys and a pulse-only whistle lever.

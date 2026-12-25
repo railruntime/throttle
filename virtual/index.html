@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Virtual handheld · RailRuntime</title>
+  <link rel="stylesheet" href="/panel.css" />
+  <link rel="icon" href="/rail.svg" />
+  <script src="/panel.js" defer></script>
+  <header>
+    <strong
+      ><img src="/rail.svg" alt="" width="29" height="26" /> RailRuntime</strong
+    ><span>Throttle lab</span>
+  </header>
+  <main>
+    <div id="unit">
+      <div class="badge"><i></i> RR &nbsp; / &nbsp; 01 <i></i></div>
+      <div id="screen">
+        <div class="strip">
+          <span>LOCO 77</span><span id="state">STARTING</span>
+        </div>
+        <div id="readout"><b id="value">—</b><span id="detail"></span></div>
+        <div id="slots"></div>
+      </div>
+      <div class="row">
+        <button data-action="menu">Menu / Back</button
+        ><button id="stop" data-action="stop">Stop</button>
+      </div>
+      <div class="dialrow">
+        <button data-action="turn -1" aria-label="Turn left">−</button>
+        <div id="bezel">
+          <button
+            id="dial"
+            aria-label="Press dial"
+            title="Drag up or down, scroll, or press to select"
+          >
+            <span></span>
+          </button>
+        </div>
+        <button data-action="turn 1" aria-label="Turn right">+</button>
+      </div>
+      <button id="reverse" data-action="reverse" hidden>Forward</button>
+      <div class="row" id="keys">
+        <button data-action="left"><small>Left</small><span></span></button>
+        <button data-action="right"><small>Right</small><span></span></button>
+        <button data-action="lever"><small>Lever</small><span></span></button>
+      </div>
+      <div class="badge"><i></i> SIMULATION ONLY <i></i></div>
+    </div>
+    <div id="desk">
+      <h1>Virtual handheld</h1>
+      <p id="hint" role="status">Connecting to the local simulation…</p>
+      <div class="help">
+        Drag the dial up or down, scroll, or use <kbd>←</kbd> <kbd>→</kbd>. Hold
+        Shift for four detents. Press the dial to select or return to zero.
+        <kbd>M</kbd> Menu &nbsp; <kbd>Esc</kbd> Stop
+      </div>
+      <form>
+        <h2>Input profile</h2>
+        <div class="grid">
+          <label
+            >Direction<select id="mode">
+              <option value="0">Signed dial</option>
+              <option value="1">Direction switch</option>
+            </select></label
+          >
+          <label
+            >Fast turns<select id="fast">
+              <option value="1">1× · Normal</option>
+              <option value="2">2×</option>
+              <option value="3">3×</option>
+              <option value="4">4×</option>
+            </select></label
+          >
+          <label
+            >Step per detent<input
+              id="step"
+              type="number"
+              min="1"
+              max="1000"
+              required
+          /></label>
+          <label
+            >Demand limit<input
+              id="limit"
+              type="number"
+              min="1"
+              max="1000"
+              required
+          /></label>
+        </div>
+        <p class="note">
+          1000 = full demand. Fast turns boost increases of four or more detents
+          while moving.
+        </p>
+        <label
+          ><input id="invert" type="checkbox" /> Invert speed dial and menu
+          scrolling</label
+        >
+        <label
+          ><input id="confirm" type="checkbox" /> Require a click at rest before
+          reversing</label
+        >
+        <div class="grid three">
+          <label>Left key<select id="left"></select></label>
+          <label>Right key<select id="right"></select></label>
+          <label>Lever<select id="lever"></select></label>
+        </div>
+        <p class="note">
+          F2 is the only pulsed slot on this decoder. The lever ignores toggle
+          functions.
+        </p>
+        <div class="actions">
+          <button type="submit" disabled>Apply and restart</button
+          ><button type="reset">Defaults</button>
+        </div>
+        <p class="note">
+          Restart clears control. Settings last until the local simulator exits.
+          No hardware is connected.
+        </p>
+      </form>
+    </div>
+  </main>
+</html>
