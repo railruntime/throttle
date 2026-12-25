@@ -342,3 +342,39 @@ i {
     padding: 5px;
   }
 }
+#transfer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#transfer button {
+  background: #095e53;
+  color: white;
+}
+#owner,
+#notice {
+  font-size: 14px;
+  margin: 8px 0;
+}
+#notice {
+  color: #982e13;
+}
+#loco,
+#value,
+#keys span {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#keys button {
+  min-width: 0;
+}
+#state {
+  flex-shrink: 0;
+}
+#readout {
+  grid-template-columns: minmax(0, 1fr);
+}

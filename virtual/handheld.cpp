@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+#include "linked.hpp"
 #include "operator_panel.hpp"
 #include "profile_console.hpp"
 #include "loopback.hpp"
@@ -53,7 +54,8 @@ struct Bench {
 };
 }
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--linked") return linked();
     using namespace std::chrono;
     const auto start = steady_clock::now();
     Saved saved{};

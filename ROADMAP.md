@@ -1,6 +1,8 @@
 # Handheld throttle roadmap
 
 ## Now
+Exercise [linked handheld transfers](virtual/README.md#link-to-running-locomotives) with individual locomotives. Group operation remains separate.
+
 Rehearse profile changes, menu navigation and idle expiry with the [virtual handheld](virtual/README.md). Compare detent sampling and button feel on physical hardware when available.
 
 Verify USB input settings on hardware across restart, interrupted writes and console reconnects. Check stack headroom before adding physical inputs.

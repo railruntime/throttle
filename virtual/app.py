@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Build the local firmware harness and serve its front panel on loopback."""
+import argparse
+import json
 import os
+from fleet import Fleet
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from subprocess import PIPE, Popen, run
@@ -60,21 +63,32 @@ class Panel(BaseHTTPRequestHandler):
             return self.send_error(400)
         with self.lock:
             sim = self.server.sim
-            sim.stdin.write(data + b"\n")
-            sim.stdin.flush()
-            reply = sim.stdout.readline()
+            if self.server.fleet:
+                reply = json.dumps(self.server.fleet.handle(sim, data.decode("ascii"))).encode()
+            else:
+                sim.stdin.write(data + b"\n")
+                sim.stdin.flush()
+                reply = sim.stdout.readline()
         if not reply:
             return self.send_error(503)
         self.send("application/json", reply)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fleet", type=Path, help="linked-handheld.json exported from Devices")
+    args = parser.parse_args()
+    try:
+        fleet = Fleet(args.fleet) if args.fleet else None
+    except (KeyError, TypeError, ValueError, OSError):
+        parser.error("Expected a linked handheld file from Devices")
     with TemporaryDirectory() as work:
         binary = Path(work) / "panel"
         build(binary)
         with ThreadingHTTPServer(("127.0.0.1", 0), Panel) as server, Popen(
-                [binary], stdin=PIPE, stdout=PIPE) as sim:
+                [binary, "--linked"] if fleet else [binary], stdin=PIPE, stdout=PIPE) as sim:
             server.sim = sim
+            server.fleet = fleet
             server.host = f"127.0.0.1:{server.server_port}"
             print("Virtual handheld at http://" + server.host, flush=True)
             try:

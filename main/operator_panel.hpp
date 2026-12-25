@@ -23,30 +23,21 @@ struct Observation {
 
 // Translate physical gestures to the existing panel without issuing packets
 // directly. The shared controller and decoder retain all authority checks.
-class OperatorPanel final : private Board {
+class GestureMapper {
 public:
-    explicit OperatorPanel(control::Throttle& cab, InputProfile profile = standard) noexcept
-        : cab_(cab), profile_(profile), panel_(*this, cab, 1, profile.limit) {
+    explicit GestureMapper(InputProfile profile) noexcept : profile_(profile) {
         menu_.step = profile.step;
     }
-    OperatorPanel(const OperatorPanel&) = delete;
-    OperatorPanel& operator=(const OperatorPanel&) = delete;
-
-    [[nodiscard]] control::Outbound poll(control::Tick now, Controls controls,
-            Observation observation = {}, const control::Outbound& offer = {},
-            std::string_view sender = {}) noexcept {
-        current_ = controls;
-        observation_ = observation;
-        auto packet = panel_.poll(now, offer, sender);
-        previous_ = current_;
-        return packet;
-    }
-    const Screen& screen() const noexcept { return screen_; }
     const Menu& menu() const noexcept { return menu_; }
+    bool translate(Inputs& out, Controls in, Observation observation,
+                   control::Display status, int last) noexcept {
+        observation_ = observation;
+        const bool valid = sample(out, in, status, last);
+        previous_ = in;
+        return valid;
+    }
 
 private:
-    void render(const Screen& s) noexcept override { screen_ = s; }
-
     void function(Inputs& out, unsigned slot, bool lever) const noexcept {
         if (!observation_.slots || slot >= observation_.slots->size()) return;
         const int duration = (*observation_.slots)[slot];
@@ -54,10 +45,7 @@ private:
         out.function = Function{slot, duration > 0 || !(observation_.active & (1u << slot))};
     }
 
-    bool sample(Inputs& out) noexcept override {
-        const auto& in = current_;
-        const auto status = cab_.display();
-        const int last = cab_.acknowledged_demand();
+    bool sample(Inputs& out, const Controls& in, control::Display status, int last) noexcept {
         const bool accepted = status == control::Display::accepted;
         const bool press = in.press && !previous_.press;
         const int turns = profile_.invert_encoder ? -int(in.turns) : int(in.turns);
@@ -131,14 +119,44 @@ private:
         return true;
     }
 
-    control::Throttle& cab_;
     const InputProfile profile_;
-    Panel panel_;
     Menu menu_{};
-    Screen screen_{};
-    Controls current_{}, previous_{};
+    Controls previous_{};
     Observation observation_{};
     int last_sign_{};
     bool neutral_{}, confirmed_{};
+};
+
+class OperatorPanel final : private Board {
+public:
+    explicit OperatorPanel(control::Throttle& cab, InputProfile profile = standard) noexcept
+        : cab_(cab), mapper_(profile), panel_(*this, cab, 1, profile.limit) {}
+    OperatorPanel(const OperatorPanel&) = delete;
+    OperatorPanel& operator=(const OperatorPanel&) = delete;
+
+    [[nodiscard]] control::Outbound poll(control::Tick now, Controls controls,
+            Observation observation = {}, const control::Outbound& offer = {},
+            std::string_view sender = {}) noexcept {
+        current_ = controls;
+        observation_ = observation;
+        auto packet = panel_.poll(now, offer, sender);
+        return packet;
+    }
+    const Screen& screen() const noexcept { return screen_; }
+    const Menu& menu() const noexcept { return mapper_.menu(); }
+
+private:
+    void render(const Screen& s) noexcept override { screen_ = s; }
+
+    bool sample(Inputs& out) noexcept override {
+        return mapper_.translate(out, current_, observation_, cab_.display(), cab_.acknowledged_demand());
+    }
+
+    control::Throttle& cab_;
+    GestureMapper mapper_;
+    Panel panel_;
+    Screen screen_{};
+    Controls current_{};
+    Observation observation_{};
 };
 }  // namespace railruntime::throttle
